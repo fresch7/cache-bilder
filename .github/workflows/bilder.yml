@@ -1,0 +1,22 @@
+name: Bilder holen
+on:
+  push:
+    paths: [".github/workflows/bilder.yml"]
+permissions:
+  contents: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for n in A B C D E F G H I J; do
+            curl -fsS --retry 3 -o "$n.jpg" "http://fresch7gc.bplaced.net/photos/$n.jpg"
+            file "$n.jpg" | grep -q "JPEG image"
+          done
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .nojekyll *.jpg
+          git commit -m "Bilder hinzugefügt"
+          git push
